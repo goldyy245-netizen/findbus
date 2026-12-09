@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BusTracker | Track Your Bus</title>
+    <meta name="description" content="BusTracker helps you search bus routes and departure timings.">
+    <meta name="theme-color" content="#0756c9">
+
+    <link rel="canonical" href="https://trackmybus.in/">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 20px;
+            color: #172554;
+        }
+
+        header {
+            text-align: center;
+            background: #0756c9;
+            color: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        input, button {
+            width: 100%;
+            padding: 13px;
+            margin: 8px 0;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        input {
+            border: 1px solid #cbd5e1;
+        }
+
+        button {
+            background: #0756c9;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #063e91;
+        }
+
+        .bus {
+            background: #e8f0ff;
+            padding: 15px;
+            margin-top: 12px;
+            border-radius: 9px;
+        }
+
+        .bus h3 {
+            color: #0756c9;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🚌 BusTracker</h1>
+    <p>Your journey, made easier.</p>
+    <p>www.trackmybus.in</p>
+</header>
+
+<div class="container">
+
+    <h2>Add Bus Details</h2>
+
+    <input id="number" placeholder="Bus Number">
+    <input id="from" placeholder="Starting Location">
+    <input id="to" placeholder="Destination">
+    <input id="time" type="time">
+
+    <button onclick="addBus()">Add Bus</button>
+
+    <h2>Find Your Bus</h2>
+
+    <input
+        id="search"
+        placeholder="Search bus number or location"
+        oninput="searchBus()"
+    >
+
+    <div id="results">
+        No buses added yet!
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 BusTracker. All rights reserved.</p>
+    <p>Powered by GitHub Pages</p>
+</footer>
+
+<script>
+let buses = JSON.parse(localStorage.getItem("buses")) || [];
+
+function saveBuses() {
+    localStorage.setItem("buses", JSON.stringify(buses));
+}
+
+function addBus() {
+    const number = document.getElementById("number").value.trim();
+    const from = document.getElementById("from").value.trim();
+    const to = document.getElementById("to").value.trim();
+    const time = document.getElementById("time").value;
+
+    if (!number || !from || !to || !time) {
+        alert("Please enter all bus details!");
+        return;
+    }
+
+    buses.push({ number, from, to, time });
+
+    saveBuses();
+    displayBuses();
+
+    document.getElementById("number").value = "";
+    document.getElementById("from").value = "";
+    document.getElementById("to").value = "";
+    document.getElementById("time").value = "";
+
+    alert("Bus added successfully!");
+}
+
+function displayBuses(list = buses) {
+    const results = document.getElementById("results");
+    results.innerHTML = "";
+
+    if (list.length === 0) {
+        results.textContent = "No buses found!";
+        return;
+    }
+
+    list.forEach(bus => {
+        const card = document.createElement("div");
+        card.className = "bus";
+
+        const heading = document.createElement("h3");
+        heading.textContent = bus.number;
+
+        const route = document.createElement("p");
+        route.textContent = From: ${bus.from} → To: ${bus.to};
+
+        const departure = document.createElement("p");
+        departure.textContent = Departure: ${bus.time};
+
+        card.append(heading, route, departure);
+        results.appendChild(card);
+    });
+}
+
+function searchBus() {
+    const value = document.getElementById("search")
+        .value.trim().toLowerCase();
+
+    const filtered = buses.filter(bus =>
+        bus.number.toLowerCase().includes(value) ||
+        bus.from.toLowerCase().includes(value) ||
+        bus.to.toLowerCase().includes(value)
+    );
+
+    displayBuses(filtered);
+}
+
+displayBuses();
+</script>
+
+</body>
+</html>
